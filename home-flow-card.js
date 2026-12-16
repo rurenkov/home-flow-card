@@ -1,11 +1,11 @@
 /*!
- * Home Flow Card v1.2.0
+ * Home Flow Card v1.2.1
  * Animated energy flow card for Home Assistant: grid, PV, inverter, battery,
  * home load, two EV chargers, heating (data only) and a water boiler.
  * https://github.com/rurenkov/home-flow-card  — MIT License
  */
 (function () {
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
 
   // ---------------- i18n ----------------
   var I18N = {
@@ -108,7 +108,9 @@
 
   var CSS = [
     ':host{display:block}',
-    'ha-card{padding:12px 8px 8px;overflow:hidden}',
+    'ha-card{padding:12px 8px 8px;overflow:hidden;box-sizing:border-box}',
+    'ha-card.fill{height:100%;display:flex;flex-direction:column;justify-content:center}',
+    '.wrap.fill{flex:1 1 auto;min-height:0;height:100%;width:auto;max-width:100%}',
     '.title{font-size:16px;font-weight:500;padding:0 8px 6px;color:var(--primary-text-color)}',
     '.wrap{position:relative;width:100%;aspect-ratio:var(--ar);container-type:inline-size;margin:0 auto}',
     '.wrap.fit{max-width:calc((100vh - var(--hfc-offset,110px)) * var(--arn))}',
@@ -202,9 +204,10 @@
           '<div class="c"><ha-icon icon="' + esc(self._c['icon_' + k] || ICON[k]) + '"></ha-icon><div class="v" id="v-' + k + '">—</div></div>' +
           '<div class="n">' + esc(self._name(k)) + '</div><div class="s" id="s-' + k + '"></div></div>';
       });
-      root.innerHTML = '<style>' + CSS + '</style><ha-card>' +
+      var fill = !!(this._c.grid_options && typeof this._c.grid_options.rows === 'number');
+      root.innerHTML = '<style>' + CSS + '</style><ha-card' + (fill ? ' class="fill"' : '') + '>' +
         (this._c.title ? '<div class="title">' + esc(this._c.title) + '</div>' : '') +
-        '<div class="wrap' + (this._c.fit_screen ? ' fit' : '') + '" style="--ar:' + W + '/' + H + ';--arn:' + (W / H).toFixed(4) + ';--k:' + (1000 / W) + ';--f:' + (W > 500 ? 2 : 1) + '">' + svg + nodes + '</div></ha-card>';
+        '<div class="wrap' + (this._c.fit_screen ? ' fit' : '') + (fill ? ' fill' : '') + '" style="--ar:' + W + '/' + H + ';--arn:' + (W / H).toFixed(4) + ';--k:' + (1000 / W) + ';--f:' + (W > 500 ? 2 : 1) + '">' + svg + nodes + '</div></ha-card>';
       this._r = root;
       this._built = true;
       NODES.forEach(function (k) {

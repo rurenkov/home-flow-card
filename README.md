@@ -72,6 +72,7 @@ boiler: switch.water_heater
 | `title` | Optional card title |
 | `language` | `auto` (follow Home Assistant), `en` or `uk` |
 | `layout` | `compact` (portrait, default) or `wide` (landscape — for wide screens / TV) |
+| `grid_options.rows` | In sections views: give the card a fixed number of rows and it scales to fit that height (keeps proportions) |
 | `fit_screen` | `true` — limit the card to the screen height (use in a panel view, e.g. on a TV) |
 | `grid` | Inverter grid power, W/kW (+ = import) |
 | `grid_mains` | House mains power shown in the grid circle (defaults to `grid`) |
