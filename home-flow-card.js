@@ -1,11 +1,11 @@
 /*!
- * Home Flow Card v1.1.0
+ * Home Flow Card v1.2.0
  * Animated energy flow card for Home Assistant: grid, PV, inverter, battery,
  * home load, two EV chargers, heating (data only) and a water boiler.
  * https://github.com/rurenkov/home-flow-card  — MIT License
  */
 (function () {
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
 
   // ---------------- i18n ----------------
   var I18N = {
@@ -15,7 +15,7 @@
       today: 'today', import: 'import', charge: 'charging', discharge: 'discharging', blackout: 'Blackout',
       na: 'n/a', inv_short: 'inv.', disconnected: 'disconnected', ret: 'return', month: 'month', of: 'of', on: 'ON', off: 'OFF',
       // editor
-      e_title: 'Card title', e_language: 'Language', e_name: 'Name', e_icon: 'Icon', e_show: 'Show',
+      e_title: 'Card title', e_language: 'Language', e_layout: 'Layout', e_fit_screen: 'Fit to screen height (for panel views / TV)', e_name: 'Name', e_icon: 'Icon', e_show: 'Show',
       e_grid: 'Inverter grid power (+ = import)', e_grid_mains: 'House mains power (optional, shown in the circle)', e_grid_connected: 'Inverter grid relay (on = connected)', e_grid_current: 'Grid current', e_grid_limit: 'Grid current limit',
       e_grid_voltage: 'Grid voltage', e_grid_today: 'Imported today', e_blackout: 'Blackout sensor (on = no grid)',
       e_pv: 'PV power (total)', e_pv1: 'String 1 power', e_pv1_name: 'String 1 name', e_pv2: 'String 2 power', e_pv2_name: 'String 2 name', e_pv_today: 'PV energy today',
@@ -35,7 +35,7 @@
       car: 'Зарядка авто', car2: 'Зарядка авто 2', heating: 'Котел', boiler: 'Бойлер',
       today: 'сьогодні', import: 'імпорт', charge: 'заряд', discharge: 'розряд', blackout: 'Блекаут',
       na: 'н/д', inv_short: 'інв.', disconnected: 'відкл.', ret: 'зворот', month: 'місяць', of: 'з', on: 'ON', off: 'OFF',
-      e_title: 'Заголовок картки', e_language: 'Мова', e_name: 'Назва', e_icon: 'Іконка', e_show: 'Показувати',
+      e_title: 'Заголовок картки', e_language: 'Мова', e_layout: 'Розкладка', e_fit_screen: 'Вписати у висоту екрана (panel / ТВ)', e_name: 'Назва', e_icon: 'Іконка', e_show: 'Показувати',
       e_grid: 'Потужність мережі на інверторі (+ = імпорт)', e_grid_mains: 'Потужність вводу будинку (необов’язково, в кружку)', e_grid_connected: 'Реле мережі інвертора (on = підключено)', e_grid_current: 'Струм вводу', e_grid_limit: 'Ліміт струму вводу',
       e_grid_voltage: 'Напруга мережі', e_grid_today: 'Імпорт за сьогодні', e_blackout: 'Датчик блекауту (on = немає мережі)',
       e_pv: 'Потужність PV (загальна)', e_pv1: 'Потужність стрінга 1', e_pv1_name: 'Назва стрінга 1', e_pv2: 'Потужність стрінга 2', e_pv2_name: 'Назва стрінга 2', e_pv_today: 'Генерація за сьогодні',
@@ -59,7 +59,7 @@
 
   // ---------------- defaults ----------------
   var DEF = {
-    title: '', language: 'auto',
+    title: '', language: 'auto', layout: 'compact', fit_screen: false,
     grid: '', grid_mains: '', grid_connected: '', grid_current: '', grid_limit: '', grid_voltage: '', grid_today: '', blackout: '',
     show_pv: true, pv: '', pv1: '', pv1_name: 'PV1', pv2: '', pv2_name: 'PV2', pv_today: '',
     inverter_power: '', inverter_max: 8000, inverter_temp: '', inverter_dc_temp: '',
@@ -82,50 +82,58 @@
     car: '#26a69a', car2: '#9ccc65', heating: '#ff7043', boiler: '#ffa726'
   };
 
-  // ---------------- geometry (viewBox 500 x 560) ----------------
-  var T = 48, M = 245, B = 442, R = 38, TXT = 62, IH = 48;
-  var POS = {
-    heating: [60, T], pv: [250, T], car2: [440, T],
-    grid: [60, M], inverter: [250, M], home: [440, M],
-    car: [60, B], battery: [250, B], boiler: [440, B]
-  };
-  var FLOWS = {
-    pv:      'M250 ' + (T + R + TXT) + ' L250 ' + (M - IH),
-    grid:    'M' + (60 + R) + ' ' + M + ' L' + (250 - R) + ' ' + M,
-    home:    'M' + (250 + R) + ' ' + M + ' L' + (440 - R) + ' ' + M,
-    battery: 'M250 ' + (M + IH + TXT) + ' L250 ' + (B - R),
-    car:     'M46 ' + (M + R + TXT + 14) + ' L46 ' + (B - R + 4),
-    car2:    'M440 ' + (M - R) + ' L440 ' + (T + R + TXT),
-    boiler:  'M440 ' + (M + R + TXT) + ' L440 ' + (B - R)
-  };
+  // ---------------- geometry (viewBox W x 560) ----------------
+  var H = 560, T = 48, M = 245, B = 442, R = 38, TXT = 62, IH = 48;
+  function geom(wide) {
+    var W = wide ? 1000 : 500, X = wide ? [130, 500, 870] : [60, 250, 440];
+    var a = X[0], m = X[1], c = X[2];
+    return {
+      W: W,
+      POS: {
+        heating: [a, T], pv: [m, T], car2: [c, T],
+        grid: [a, M], inverter: [m, M], home: [c, M],
+        car: [a, B], battery: [m, B], boiler: [c, B]
+      },
+      FLOWS: {
+        pv:      'M' + m + ' ' + (T + R + TXT) + ' L' + m + ' ' + (M - IH),
+        grid:    'M' + (a + R) + ' ' + M + ' L' + (m - R) + ' ' + M,
+        home:    'M' + (m + R) + ' ' + M + ' L' + (c - R) + ' ' + M,
+        battery: 'M' + m + ' ' + (M + IH + TXT) + ' L' + m + ' ' + (B - R),
+        car:     'M' + (a - 14) + ' ' + (M + R + TXT + 14) + ' L' + (a - 14) + ' ' + (B - R + 4),
+        car2:    'M' + c + ' ' + (M - R) + ' L' + c + ' ' + (T + R + TXT),
+        boiler:  'M' + c + ' ' + (M + R + TXT) + ' L' + c + ' ' + (B - R)
+      }
+    };
+  }
 
   var CSS = [
     ':host{display:block}',
     'ha-card{padding:12px 8px 8px;overflow:hidden}',
     '.title{font-size:16px;font-weight:500;padding:0 8px 6px;color:var(--primary-text-color)}',
-    '.wrap{position:relative;width:100%;aspect-ratio:500/560;container-type:inline-size}',
+    '.wrap{position:relative;width:100%;aspect-ratio:var(--ar);container-type:inline-size;margin:0 auto}',
+    '.wrap.fit{max-width:calc((100vh - var(--hfc-offset,110px)) * var(--arn))}',
     'svg{position:absolute;inset:0;width:100%;height:100%}',
     '.track{fill:none;stroke:var(--divider-color,#444);stroke-width:2;opacity:.6}',
     '.flow{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 13;animation:hfc-dash linear infinite;opacity:0;transition:opacity .4s}',
     '.flow.on{opacity:1}',
     '.flow.rev{animation-direction:reverse}',
     '@keyframes hfc-dash{to{stroke-dashoffset:-28}}',
-    '.node{position:absolute;transform:translateX(-50%);margin-top:-7.6%;width:15.2%;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center}',
+    '.node{position:absolute;transform:translateX(-50%);margin-top:calc(-3.8% * var(--k));width:calc(7.6% * var(--k));cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center}',
     '.c{width:100%;aspect-ratio:1;border-radius:50%;border:2.5px solid var(--nc);display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;background:var(--card-background-color,#1c1c1c);transition:border-color .4s,box-shadow .4s}',
     '.node.active .c{box-shadow:0 0 14px -2px var(--nc)}',
     '.node.dim{opacity:.45}',
-    '.c ha-icon{--mdc-icon-size:clamp(16px,5cqw,26px);color:var(--nc)}',
-    '.v{font-size:clamp(9px,3cqw,14px);font-weight:600;line-height:1.15;margin-top:2px;white-space:nowrap;color:var(--primary-text-color)}',
-    '.n{font-size:clamp(9px,2.8cqw,13px);margin-top:5px;white-space:nowrap;color:var(--primary-text-color)}',
-    '.s{font-size:clamp(8px,2.5cqw,12px);line-height:1.3;white-space:nowrap;color:var(--secondary-text-color)}',
+    '.c ha-icon{--mdc-icon-size:clamp(16px,calc(5cqw * var(--k) / 2),calc(26px * var(--f)));color:var(--nc)}',
+    '.v{font-size:clamp(9px,calc(3cqw * var(--k) / 2),calc(14px * var(--f)));font-weight:600;line-height:1.15;margin-top:2px;white-space:nowrap;color:var(--primary-text-color)}',
+    '.n{font-size:clamp(9px,calc(2.8cqw * var(--k) / 2),calc(13px * var(--f)));margin-top:5px;white-space:nowrap;color:var(--primary-text-color)}',
+    '.s{font-size:clamp(8px,calc(2.5cqw * var(--k) / 2),calc(12px * var(--f)));line-height:1.3;white-space:nowrap;color:var(--secondary-text-color)}',
     '.s b{color:var(--primary-text-color);font-weight:500}',
     '.warn{color:var(--warning-color,#ffa600)!important}',
     '.err{color:var(--error-color,#db4437)!important}',
-    '.node.inverter{margin-top:-9.5%}',
+    '.node.inverter{margin-top:calc(-4.75% * var(--k))}',
     '.inverter .c{aspect-ratio:.8;border-radius:14%;border:2.5px solid var(--lc,#9e9e9e);position:relative;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.15)),var(--card-background-color,#1c1c1c);justify-content:flex-start;padding-top:12%}',
     '.inverter .c:before{content:"";position:absolute;left:14%;right:14%;bottom:9%;height:6%;border-radius:4px;background:var(--divider-color,#444)}',
     '.inverter .c:after{content:"";position:absolute;left:14%;bottom:9%;height:6%;border-radius:4px;width:calc(var(--load,0) * .72%);background:var(--lc,#43a047);transition:width .6s}',
-    '.inverter .c ha-icon{--mdc-icon-size:clamp(12px,3.6cqw,20px);color:var(--lc,#9e9e9e)}',
+    '.inverter .c ha-icon{--mdc-icon-size:clamp(12px,calc(3.6cqw * var(--k) / 2),calc(20px * var(--f)));color:var(--lc,#9e9e9e)}',
     '.inverter .v{margin-top:6%;padding:2px 7px;border-radius:4px;background:rgba(0,0,0,.45);font-variant-numeric:tabular-nums;color:#b9f6ca;letter-spacing:.5px}',
     '.grid .c{background:conic-gradient(from 180deg,var(--mc,#4f8fe6) 0 50%,var(--ic,#4f8fe6) 50% 100%) border-box;border-color:transparent;position:relative}',
     '.grid .c:before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card-background-color,#1c1c1c)}',
@@ -178,7 +186,8 @@
     _build() {
       var self = this;
       var root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      var svg = '<svg viewBox="0 0 500 560" preserveAspectRatio="none">';
+      var g = geom(this._c.layout === 'wide'), FLOWS = g.FLOWS, POS = g.POS, W = g.W;
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">';
       Object.keys(FLOWS).forEach(function (k) {
         if (!self._shown(k)) return;
         svg += '<path class="track" d="' + FLOWS[k] + '"/>';
@@ -188,14 +197,14 @@
       var nodes = '';
       NODES.forEach(function (k) {
         if (!self._shown(k)) return;
-        var x = POS[k][0] / 5, y = POS[k][1] / 5.6;
+        var x = POS[k][0] / W * 100, y = POS[k][1] / H * 100;
         nodes += '<div class="node ' + k + '" id="n-' + k + '" style="left:' + x + '%;top:' + y + '%;--nc:' + COL[k] + '">' +
           '<div class="c"><ha-icon icon="' + esc(self._c['icon_' + k] || ICON[k]) + '"></ha-icon><div class="v" id="v-' + k + '">—</div></div>' +
           '<div class="n">' + esc(self._name(k)) + '</div><div class="s" id="s-' + k + '"></div></div>';
       });
       root.innerHTML = '<style>' + CSS + '</style><ha-card>' +
         (this._c.title ? '<div class="title">' + esc(this._c.title) + '</div>' : '') +
-        '<div class="wrap">' + svg + nodes + '</div></ha-card>';
+        '<div class="wrap' + (this._c.fit_screen ? ' fit' : '') + '" style="--ar:' + W + '/' + H + ';--arn:' + (W / H).toFixed(4) + ';--k:' + (1000 / W) + ';--f:' + (W > 500 ? 2 : 1) + '">' + svg + nodes + '</div></ha-card>';
       this._r = root;
       this._built = true;
       NODES.forEach(function (k) {
@@ -365,6 +374,10 @@
     { type: 'grid', name: '', schema: [
       { name: 'title', selector: TXT_S },
       { name: 'language', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: 'Auto (HA)' }, { value: 'en', label: 'English' }, { value: 'uk', label: 'Українська' }] } } }
+    ] },
+    { type: 'grid', name: '', schema: [
+      { name: 'layout', selector: { select: { mode: 'dropdown', options: [{ value: 'compact', label: 'Compact (portrait)' }, { value: 'wide', label: 'Wide (landscape, TV)' }] } } },
+      { name: 'fit_screen', selector: BOOL_S }
     ] },
     node('grid', [
       { name: 'grid', selector: ENT('sensor') },

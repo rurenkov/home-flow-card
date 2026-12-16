@@ -18,6 +18,7 @@ No build step, no dependencies — a single JS file with a visual editor.
 - **Every entity, name and icon is configurable** in the visual editor; optional nodes can be hidden.
 - Understands `W` and `kW` sensors. English and Ukrainian UI (follows the Home Assistant language or the `language` option).
 - Click on any node to open its more-info dialog.
+- `layout: wide` + `fit_screen: true` for a full-screen landscape view on a TV.
 
 ![grid split](images/grid-split.png)
 
@@ -70,6 +71,8 @@ boiler: switch.water_heater
 |---|---|
 | `title` | Optional card title |
 | `language` | `auto` (follow Home Assistant), `en` or `uk` |
+| `layout` | `compact` (portrait, default) or `wide` (landscape — for wide screens / TV) |
+| `fit_screen` | `true` — limit the card to the screen height (use in a panel view, e.g. on a TV) |
 | `grid` | Inverter grid power, W/kW (+ = import) |
 | `grid_mains` | House mains power shown in the grid circle (defaults to `grid`) |
 | `grid_connected` | Binary sensor: inverter connected to grid (right half of the circle) |
