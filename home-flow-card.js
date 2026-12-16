@@ -107,10 +107,10 @@
   }
 
   var CSS = [
-    ':host{display:block}',
+    ':host{display:block;height:100%}',
     'ha-card{padding:12px 8px 8px;overflow:hidden;box-sizing:border-box}',
     'ha-card.fill{height:100%;display:flex;flex-direction:column;justify-content:center}',
-    '.wrap.fill{flex:1 1 auto;min-height:0;height:100%;width:auto;max-width:100%}',
+    '.wrap.fill{align-self:center;flex:1 1 0;min-height:0;height:auto;width:auto;max-width:100%;max-height:100%}',
     '.title{font-size:16px;font-weight:500;padding:0 8px 6px;color:var(--primary-text-color)}',
     '.wrap{position:relative;width:100%;aspect-ratio:var(--ar);container-type:inline-size;margin:0 auto}',
     '.wrap.fit{max-width:calc((100vh - var(--hfc-offset,110px)) * var(--arn))}',
