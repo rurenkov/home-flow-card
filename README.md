@@ -16,7 +16,7 @@ No build step, no dependencies — a single JS file with a visual editor.
 - **Battery ring** with SOC, charge/discharge power, optional per-pack SOC and an extra battery.
 - **Two EV chargers**, heating node (flow/return temperature, energy this month) and a boiler switch.
 - **Every entity, name and icon is configurable** in the visual editor; optional nodes can be hidden.
-- Understands `W` and `kW` sensors. English and Ukrainian UI (follows the Home Assistant language).
+- Understands `W` and `kW` sensors. English and Ukrainian UI (follows the Home Assistant language or the `language` option).
 - Click on any node to open its more-info dialog.
 
 ![grid split](images/grid-split.png)
@@ -39,6 +39,7 @@ Add the card from the card picker (**Home Flow Card**) and use the visual editor
 
 ```yaml
 type: custom:home-flow-card
+language: auto                             # auto | en | uk
 grid: sensor.inverter_grid_power          # + = import
 grid_connected: binary_sensor.inverter_grid  # on = inverter connected to grid
 grid_current: sensor.grid_current
@@ -68,6 +69,7 @@ boiler: switch.water_heater
 | Key | Description |
 |---|---|
 | `title` | Optional card title |
+| `language` | `auto` (follow Home Assistant), `en` or `uk` |
 | `grid` | Inverter grid power, W/kW (+ = import) |
 | `grid_mains` | House mains power shown in the grid circle (defaults to `grid`) |
 | `grid_connected` | Binary sensor: inverter connected to grid (right half of the circle) |

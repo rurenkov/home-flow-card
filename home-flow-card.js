@@ -1,11 +1,11 @@
 /*!
- * Home Flow Card v1.0.0
+ * Home Flow Card v1.1.0
  * Animated energy flow card for Home Assistant: grid, PV, inverter, battery,
  * home load, two EV chargers, heating (data only) and a water boiler.
  * https://github.com/rurenkov/home-flow-card  — MIT License
  */
 (function () {
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
 
   // ---------------- i18n ----------------
   var I18N = {
@@ -15,7 +15,7 @@
       today: 'today', import: 'import', charge: 'charging', discharge: 'discharging', blackout: 'Blackout',
       na: 'n/a', inv_short: 'inv.', disconnected: 'disconnected', ret: 'return', month: 'month', of: 'of', on: 'ON', off: 'OFF',
       // editor
-      e_title: 'Card title', e_name: 'Name', e_icon: 'Icon', e_show: 'Show',
+      e_title: 'Card title', e_language: 'Language', e_name: 'Name', e_icon: 'Icon', e_show: 'Show',
       e_grid: 'Inverter grid power (+ = import)', e_grid_mains: 'House mains power (optional, shown in the circle)', e_grid_connected: 'Inverter grid relay (on = connected)', e_grid_current: 'Grid current', e_grid_limit: 'Grid current limit',
       e_grid_voltage: 'Grid voltage', e_grid_today: 'Imported today', e_blackout: 'Blackout sensor (on = no grid)',
       e_pv: 'PV power (total)', e_pv1: 'String 1 power', e_pv1_name: 'String 1 name', e_pv2: 'String 2 power', e_pv2_name: 'String 2 name', e_pv_today: 'PV energy today',
@@ -35,7 +35,7 @@
       car: 'Зарядка авто', car2: 'Зарядка авто 2', heating: 'Котел', boiler: 'Бойлер',
       today: 'сьогодні', import: 'імпорт', charge: 'заряд', discharge: 'розряд', blackout: 'Блекаут',
       na: 'н/д', inv_short: 'інв.', disconnected: 'відкл.', ret: 'зворот', month: 'місяць', of: 'з', on: 'ON', off: 'OFF',
-      e_title: 'Заголовок картки', e_name: 'Назва', e_icon: 'Іконка', e_show: 'Показувати',
+      e_title: 'Заголовок картки', e_language: 'Мова', e_name: 'Назва', e_icon: 'Іконка', e_show: 'Показувати',
       e_grid: 'Потужність мережі на інверторі (+ = імпорт)', e_grid_mains: 'Потужність вводу будинку (необов’язково, в кружку)', e_grid_connected: 'Реле мережі інвертора (on = підключено)', e_grid_current: 'Струм вводу', e_grid_limit: 'Ліміт струму вводу',
       e_grid_voltage: 'Напруга мережі', e_grid_today: 'Імпорт за сьогодні', e_blackout: 'Датчик блекауту (on = немає мережі)',
       e_pv: 'Потужність PV (загальна)', e_pv1: 'Потужність стрінга 1', e_pv1_name: 'Назва стрінга 1', e_pv2: 'Потужність стрінга 2', e_pv2_name: 'Назва стрінга 2', e_pv_today: 'Генерація за сьогодні',
@@ -51,15 +51,15 @@
       g_car: 'Зарядка авто', g_car2: 'Зарядка авто 2', g_heating: 'Котел (лише дані)', g_boiler: 'Бойлер'
     }
   };
-  function lang(hass) {
-    var l = (hass && (hass.locale && hass.locale.language || hass.language)) || 'en';
+  function lang(hass, forced) {
+    var l = (forced && forced !== 'auto') ? forced : ((hass && (hass.locale && hass.locale.language || hass.language)) || 'en');
     l = String(l).toLowerCase().slice(0, 2);
     return I18N[l] ? l : 'en';
   }
 
   // ---------------- defaults ----------------
   var DEF = {
-    title: '',
+    title: '', language: 'auto',
     grid: '', grid_mains: '', grid_connected: '', grid_current: '', grid_limit: '', grid_voltage: '', grid_today: '', blackout: '',
     show_pv: true, pv: '', pv1: '', pv1_name: 'PV1', pv2: '', pv2_name: 'PV2', pv_today: '',
     inverter_power: '', inverter_max: 8000, inverter_temp: '', inverter_dc_temp: '',
@@ -159,12 +159,13 @@
       if (!c) throw new Error('Invalid configuration');
       this._c = Object.assign({}, DEF, c);
       this._built = false;
+      if (this._h) this._lang = lang(this._h, this._c.language);
       if (this._h) { this._build(); this._update(); }
     }
     getCardSize() { return 8; }
     getGridOptions() { return { columns: 'full', min_columns: 6 }; }
     set hass(h) {
-      var l = lang(h);
+      var l = lang(h, this._c && this._c.language);
       if (l !== this._lang) { this._lang = l; this._built = false; }
       this._h = h;
       if (!this._built) this._build();
@@ -361,7 +362,10 @@
     return { type: 'expandable', name: '', flatten: true, title_key: 'g_' + key, icon: ICON[key], schema: s.concat(extra) };
   }
   var SCHEMA = [
-    { name: 'title', selector: TXT_S },
+    { type: 'grid', name: '', schema: [
+      { name: 'title', selector: TXT_S },
+      { name: 'language', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: 'Auto (HA)' }, { value: 'en', label: 'English' }, { value: 'uk', label: 'Українська' }] } } }
+    ] },
     node('grid', [
       { name: 'grid', selector: ENT('sensor') },
       { name: 'grid_mains', selector: ENT('sensor') },
@@ -424,7 +428,7 @@
   class HomeFlowCardEditor extends HTMLElement {
     setConfig(c) { this._config = Object.assign({}, c || {}); this._render(); }
     set hass(h) { this._hass = h; this._render(); }
-    _t(k) { var l = lang(this._hass); return (I18N[l] || I18N.en)[k] || I18N.en[k] || k; }
+    _t(k) { var l = lang(this._hass, this._config && this._config.language); return (I18N[l] || I18N.en)[k] || I18N.en[k] || k; }
     _label(name) {
       if (/^name_/.test(name)) return this._t('e_name');
       if (/^icon_/.test(name)) return this._t('e_icon');
