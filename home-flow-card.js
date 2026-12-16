@@ -1,0 +1,471 @@
+/*!
+ * Home Flow Card v1.0.0
+ * Animated energy flow card for Home Assistant: grid, PV, inverter, battery,
+ * home load, two EV chargers, heating (data only) and a water boiler.
+ * https://github.com/rurenkov/home-flow-card  — MIT License
+ */
+(function () {
+  var VERSION = '1.0.0';
+
+  // ---------------- i18n ----------------
+  var I18N = {
+    en: {
+      grid: 'Grid', pv: 'Solar', inverter: 'Inverter', home: 'Home', battery: 'Battery',
+      car: 'EV charger', car2: 'EV charger 2', heating: 'Heating', boiler: 'Boiler',
+      today: 'today', import: 'import', charge: 'charging', discharge: 'discharging', blackout: 'Blackout',
+      na: 'n/a', inv_short: 'inv.', disconnected: 'disconnected', ret: 'return', month: 'month', of: 'of', on: 'ON', off: 'OFF',
+      // editor
+      e_title: 'Card title', e_name: 'Name', e_icon: 'Icon', e_show: 'Show',
+      e_grid: 'Inverter grid power (+ = import)', e_grid_mains: 'House mains power (optional, shown in the circle)', e_grid_connected: 'Inverter grid relay (on = connected)', e_grid_current: 'Grid current', e_grid_limit: 'Grid current limit',
+      e_grid_voltage: 'Grid voltage', e_grid_today: 'Imported today', e_blackout: 'Blackout sensor (on = no grid)',
+      e_pv: 'PV power (total)', e_pv1: 'String 1 power', e_pv1_name: 'String 1 name', e_pv2: 'String 2 power', e_pv2_name: 'String 2 name', e_pv_today: 'PV energy today',
+      e_inverter_power: 'Inverter AC power', e_inverter_max: 'Inverter rated power', e_inverter_temp: 'AC temperature', e_inverter_dc_temp: 'DC temperature',
+      e_home: 'Home load power', e_home_today: 'Home energy today',
+      e_battery: 'Battery power', e_battery_invert: 'Invert sign (default: negative = charging)', e_battery_soc: 'Battery SOC',
+      e_battery_pack_label: 'Pack label', e_battery_pack1: 'Pack 1 SOC', e_battery_pack2: 'Pack 2 SOC',
+      e_battery_extra: 'Extra battery power', e_battery_extra_label: 'Extra battery label',
+      e_car: 'Charger power', e_car_today: 'Charger energy today',
+      e_heating_flow: 'Flow temperature', e_heating_return: 'Return temperature', e_heating_month: 'Energy this month',
+      e_boiler: 'Boiler switch',
+      g_grid: 'Grid', g_pv: 'Solar', g_inverter: 'Inverter', g_home: 'Home', g_battery: 'Battery',
+      g_car: 'EV charger', g_car2: 'EV charger 2', g_heating: 'Heating (data only)', g_boiler: 'Boiler'
+    },
+    uk: {
+      grid: 'Мережа', pv: 'Сонце', inverter: 'Інвертор', home: 'Дім', battery: 'АКБ',
+      car: 'Зарядка авто', car2: 'Зарядка авто 2', heating: 'Котел', boiler: 'Бойлер',
+      today: 'сьогодні', import: 'імпорт', charge: 'заряд', discharge: 'розряд', blackout: 'Блекаут',
+      na: 'н/д', inv_short: 'інв.', disconnected: 'відкл.', ret: 'зворот', month: 'місяць', of: 'з', on: 'ON', off: 'OFF',
+      e_title: 'Заголовок картки', e_name: 'Назва', e_icon: 'Іконка', e_show: 'Показувати',
+      e_grid: 'Потужність мережі на інверторі (+ = імпорт)', e_grid_mains: 'Потужність вводу будинку (необов’язково, в кружку)', e_grid_connected: 'Реле мережі інвертора (on = підключено)', e_grid_current: 'Струм вводу', e_grid_limit: 'Ліміт струму вводу',
+      e_grid_voltage: 'Напруга мережі', e_grid_today: 'Імпорт за сьогодні', e_blackout: 'Датчик блекауту (on = немає мережі)',
+      e_pv: 'Потужність PV (загальна)', e_pv1: 'Потужність стрінга 1', e_pv1_name: 'Назва стрінга 1', e_pv2: 'Потужність стрінга 2', e_pv2_name: 'Назва стрінга 2', e_pv_today: 'Генерація за сьогодні',
+      e_inverter_power: 'Потужність інвертора (AC)', e_inverter_max: 'Номінальна потужність інвертора', e_inverter_temp: 'Температура AC', e_inverter_dc_temp: 'Температура DC',
+      e_home: 'Потужність навантаження', e_home_today: 'Споживання за сьогодні',
+      e_battery: 'Потужність АКБ', e_battery_invert: 'Інвертувати знак (стандартно: мінус = заряд)', e_battery_soc: 'SOC АКБ',
+      e_battery_pack_label: 'Підпис пакетів', e_battery_pack1: 'SOC пакета 1', e_battery_pack2: 'SOC пакета 2',
+      e_battery_extra: 'Потужність додаткової АКБ', e_battery_extra_label: 'Підпис додаткової АКБ',
+      e_car: 'Потужність зарядки', e_car_today: 'Енергія зарядки за сьогодні',
+      e_heating_flow: 'Температура подачі', e_heating_return: 'Температура зворотки', e_heating_month: 'Енергія за місяць',
+      e_boiler: 'Перемикач бойлера',
+      g_grid: 'Мережа', g_pv: 'Сонце', g_inverter: 'Інвертор', g_home: 'Дім', g_battery: 'АКБ',
+      g_car: 'Зарядка авто', g_car2: 'Зарядка авто 2', g_heating: 'Котел (лише дані)', g_boiler: 'Бойлер'
+    }
+  };
+  function lang(hass) {
+    var l = (hass && (hass.locale && hass.locale.language || hass.language)) || 'en';
+    l = String(l).toLowerCase().slice(0, 2);
+    return I18N[l] ? l : 'en';
+  }
+
+  // ---------------- defaults ----------------
+  var DEF = {
+    title: '',
+    grid: '', grid_mains: '', grid_connected: '', grid_current: '', grid_limit: '', grid_voltage: '', grid_today: '', blackout: '',
+    show_pv: true, pv: '', pv1: '', pv1_name: 'PV1', pv2: '', pv2_name: 'PV2', pv_today: '',
+    inverter_power: '', inverter_max: 8000, inverter_temp: '', inverter_dc_temp: '',
+    home: '', home_today: '',
+    battery: '', battery_invert: false, battery_soc: '',
+    battery_pack1: '', battery_pack2: '', battery_pack_label: 'Packs', battery_extra: '', battery_extra_label: 'Extra',
+    show_car: true, car: '', car_today: '',
+    show_car2: false, car2: '', car2_today: '',
+    show_heating: false, heating_flow: '', heating_return: '', heating_month: '',
+    show_boiler: false, boiler: ''
+  };
+  var NODES = ['heating', 'pv', 'car2', 'grid', 'inverter', 'home', 'car', 'battery', 'boiler'];
+  var OPTIONAL = ['pv', 'car', 'car2', 'heating', 'boiler'];
+  var ICON = {
+    pv: 'mdi:solar-power-variant', grid: 'mdi:transmission-tower', inverter: 'mdi:sync', home: 'mdi:home-lightning-bolt',
+    battery: 'mdi:battery-high', car: 'mdi:car-electric', car2: 'mdi:car-electric-outline', heating: 'mdi:water-boiler', boiler: 'mdi:water-pump'
+  };
+  var COL = {
+    pv: '#f4b400', grid: '#4f8fe6', inverter: '#9e9e9e', home: '#43a047', battery: '#ec6f8f',
+    car: '#26a69a', car2: '#9ccc65', heating: '#ff7043', boiler: '#ffa726'
+  };
+
+  // ---------------- geometry (viewBox 500 x 560) ----------------
+  var T = 48, M = 245, B = 442, R = 38, TXT = 62, IH = 48;
+  var POS = {
+    heating: [60, T], pv: [250, T], car2: [440, T],
+    grid: [60, M], inverter: [250, M], home: [440, M],
+    car: [60, B], battery: [250, B], boiler: [440, B]
+  };
+  var FLOWS = {
+    pv:      'M250 ' + (T + R + TXT) + ' L250 ' + (M - IH),
+    grid:    'M' + (60 + R) + ' ' + M + ' L' + (250 - R) + ' ' + M,
+    home:    'M' + (250 + R) + ' ' + M + ' L' + (440 - R) + ' ' + M,
+    battery: 'M250 ' + (M + IH + TXT) + ' L250 ' + (B - R),
+    car:     'M46 ' + (M + R + TXT + 14) + ' L46 ' + (B - R + 4),
+    car2:    'M440 ' + (M - R) + ' L440 ' + (T + R + TXT),
+    boiler:  'M440 ' + (M + R + TXT) + ' L440 ' + (B - R)
+  };
+
+  var CSS = [
+    ':host{display:block}',
+    'ha-card{padding:12px 8px 8px;overflow:hidden}',
+    '.title{font-size:16px;font-weight:500;padding:0 8px 6px;color:var(--primary-text-color)}',
+    '.wrap{position:relative;width:100%;aspect-ratio:500/560;container-type:inline-size}',
+    'svg{position:absolute;inset:0;width:100%;height:100%}',
+    '.track{fill:none;stroke:var(--divider-color,#444);stroke-width:2;opacity:.6}',
+    '.flow{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 13;animation:hfc-dash linear infinite;opacity:0;transition:opacity .4s}',
+    '.flow.on{opacity:1}',
+    '.flow.rev{animation-direction:reverse}',
+    '@keyframes hfc-dash{to{stroke-dashoffset:-28}}',
+    '.node{position:absolute;transform:translateX(-50%);margin-top:-7.6%;width:15.2%;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center}',
+    '.c{width:100%;aspect-ratio:1;border-radius:50%;border:2.5px solid var(--nc);display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;background:var(--card-background-color,#1c1c1c);transition:border-color .4s,box-shadow .4s}',
+    '.node.active .c{box-shadow:0 0 14px -2px var(--nc)}',
+    '.node.dim{opacity:.45}',
+    '.c ha-icon{--mdc-icon-size:clamp(16px,5cqw,26px);color:var(--nc)}',
+    '.v{font-size:clamp(9px,3cqw,14px);font-weight:600;line-height:1.15;margin-top:2px;white-space:nowrap;color:var(--primary-text-color)}',
+    '.n{font-size:clamp(9px,2.8cqw,13px);margin-top:5px;white-space:nowrap;color:var(--primary-text-color)}',
+    '.s{font-size:clamp(8px,2.5cqw,12px);line-height:1.3;white-space:nowrap;color:var(--secondary-text-color)}',
+    '.s b{color:var(--primary-text-color);font-weight:500}',
+    '.warn{color:var(--warning-color,#ffa600)!important}',
+    '.err{color:var(--error-color,#db4437)!important}',
+    '.node.inverter{margin-top:-9.5%}',
+    '.inverter .c{aspect-ratio:.8;border-radius:14%;border:2.5px solid var(--lc,#9e9e9e);position:relative;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.15)),var(--card-background-color,#1c1c1c);justify-content:flex-start;padding-top:12%}',
+    '.inverter .c:before{content:"";position:absolute;left:14%;right:14%;bottom:9%;height:6%;border-radius:4px;background:var(--divider-color,#444)}',
+    '.inverter .c:after{content:"";position:absolute;left:14%;bottom:9%;height:6%;border-radius:4px;width:calc(var(--load,0) * .72%);background:var(--lc,#43a047);transition:width .6s}',
+    '.inverter .c ha-icon{--mdc-icon-size:clamp(12px,3.6cqw,20px);color:var(--lc,#9e9e9e)}',
+    '.inverter .v{margin-top:6%;padding:2px 7px;border-radius:4px;background:rgba(0,0,0,.45);font-variant-numeric:tabular-nums;color:#b9f6ca;letter-spacing:.5px}',
+    '.grid .c{background:conic-gradient(from 180deg,var(--mc,#4f8fe6) 0 50%,var(--ic,#4f8fe6) 50% 100%) border-box;border-color:transparent;position:relative}',
+    '.grid .c:before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card-background-color,#1c1c1c)}',
+    '.grid .c:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--card-background-color,#1c1c1c)}',
+    '.grid .c>*{position:relative;z-index:1}',
+    '.node.grid.active .c{box-shadow:none}',
+    '.battery .c{background:conic-gradient(var(--nc) calc(var(--soc,0)*1%),transparent 0) border-box;border-color:transparent;position:relative}',
+    '.battery .c:before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card-background-color,#1c1c1c)}',
+    '.battery .c>*{position:relative}'
+  ].join('');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---------------- card ----------------
+  class HomeFlowCard extends HTMLElement {
+    static getConfigElement() { return document.createElement('home-flow-card-editor'); }
+    static getStubConfig(hass) {
+      var cfg = {};
+      if (!hass) return cfg;
+      var ids = Object.keys(hass.states);
+      var find = function (re) { for (var i = 0; i < ids.length; i++) if (re.test(ids[i])) return ids[i]; return ''; };
+      cfg.grid = find(/^sensor\..*grid.*power$/);
+      cfg.pv = find(/^sensor\..*(pv|solar).*power$/);
+      cfg.battery = find(/^sensor\..*battery.*power$/);
+      cfg.battery_soc = find(/^sensor\..*battery.*(soc|level|state_of_charge)$/);
+      cfg.home = find(/^sensor\..*(load|consumption).*power$/);
+      Object.keys(cfg).forEach(function (k) { if (!cfg[k]) delete cfg[k]; });
+      return cfg;
+    }
+    setConfig(c) {
+      if (!c) throw new Error('Invalid configuration');
+      this._c = Object.assign({}, DEF, c);
+      this._built = false;
+      if (this._h) { this._build(); this._update(); }
+    }
+    getCardSize() { return 8; }
+    getGridOptions() { return { columns: 'full', min_columns: 6 }; }
+    set hass(h) {
+      var l = lang(h);
+      if (l !== this._lang) { this._lang = l; this._built = false; }
+      this._h = h;
+      if (!this._built) this._build();
+      this._update();
+    }
+    _t(k) { return (I18N[this._lang || 'en'] || I18N.en)[k] || I18N.en[k] || k; }
+    _shown(k) { return OPTIONAL.indexOf(k) < 0 || this._c['show_' + k] !== false; }
+    _name(k) { return this._c['name_' + k] || this._t(k); }
+
+    _build() {
+      var self = this;
+      var root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+      var svg = '<svg viewBox="0 0 500 560" preserveAspectRatio="none">';
+      Object.keys(FLOWS).forEach(function (k) {
+        if (!self._shown(k)) return;
+        svg += '<path class="track" d="' + FLOWS[k] + '"/>';
+        svg += '<path class="flow" id="f-' + k + '" d="' + FLOWS[k] + '" stroke="' + COL[k] + '"/>';
+      });
+      svg += '</svg>';
+      var nodes = '';
+      NODES.forEach(function (k) {
+        if (!self._shown(k)) return;
+        var x = POS[k][0] / 5, y = POS[k][1] / 5.6;
+        nodes += '<div class="node ' + k + '" id="n-' + k + '" style="left:' + x + '%;top:' + y + '%;--nc:' + COL[k] + '">' +
+          '<div class="c"><ha-icon icon="' + esc(self._c['icon_' + k] || ICON[k]) + '"></ha-icon><div class="v" id="v-' + k + '">—</div></div>' +
+          '<div class="n">' + esc(self._name(k)) + '</div><div class="s" id="s-' + k + '"></div></div>';
+      });
+      root.innerHTML = '<style>' + CSS + '</style><ha-card>' +
+        (this._c.title ? '<div class="title">' + esc(this._c.title) + '</div>' : '') +
+        '<div class="wrap">' + svg + nodes + '</div></ha-card>';
+      this._r = root;
+      this._built = true;
+      NODES.forEach(function (k) {
+        var el = root.getElementById('n-' + k);
+        if (el) el.addEventListener('click', function () { self._more(k); });
+      });
+    }
+
+    _more(k) {
+      var map = { pv: 'pv', grid: 'grid', inverter: 'inverter_power', home: 'home', battery: 'battery_soc', car: 'car', car2: 'car2', heating: 'heating_flow', boiler: 'boiler' };
+      var e = this._c[map[k]];
+      if (!e) return;
+      var ev = new Event('hass-more-info', { bubbles: true, composed: true });
+      ev.detail = { entityId: e };
+      this.dispatchEvent(ev);
+    }
+
+    _st(id) { var s = this._h && this._c[id] && this._h.states[this._c[id]]; return s ? s.state : undefined; }
+    _num(id) {
+      var s = this._h && this._c[id] && this._h.states[this._c[id]];
+      if (!s) return null;
+      var v = parseFloat(s.state);
+      if (isNaN(v)) return null;
+      var u = (s.attributes.unit_of_measurement || '').toLowerCase();
+      if (u === 'kw') v *= 1000;
+      return v;
+    }
+    _fmtP(w) {
+      if (w === null || w === undefined) return '—';
+      return Math.abs(w) >= 1000 ? (w / 1000).toFixed(2) + ' kW' : Math.round(w) + ' W';
+    }
+    _fmt(id, d) { var v = this._num(id); return v === null ? '—' : v.toFixed(d === undefined ? 1 : d); }
+    _el(id) { return this._r.getElementById(id); }
+    _set(id, html) { var el = this._el(id); if (el && el.innerHTML !== html) el.innerHTML = html; }
+    _cls(id, cls, on) { var el = this._el(id); if (el) el.classList.toggle(cls, !!on); }
+    _prop(id, p, v) { var el = this._el(id); if (el) el.style.setProperty(p, v); }
+    _flow(k, w, reverse, fixed) {
+      var el = this._el('f-' + k);
+      if (!el) return;
+      var on = fixed || (w !== null && w !== undefined && Math.abs(w) > 15);
+      el.classList.toggle('on', !!on);
+      el.classList.toggle('rev', !!reverse);
+      if (on) {
+        var kw = fixed ? 0.4 : Math.abs(w) / 1000;
+        el.style.animationDuration = Math.max(0.45, Math.min(4, 3 / (kw + 0.3))).toFixed(2) + 's';
+      }
+      this._cls('n-' + k, 'active', on);
+    }
+    _today(id) { return this._c[id] ? this._t('today') + ' ' + this._fmt(id) + ' kWh' : ''; }
+
+    _update() {
+      if (!this._r) return;
+      var c = this._c, t = this._t.bind(this);
+
+      // PV
+      if (this._shown('pv')) {
+        var pv = this._num('pv');
+        this._set('v-pv', this._fmtP(pv));
+        var parts = [];
+        if (c.pv1) parts.push(esc(c.pv1_name) + ' <b>' + this._fmtP(this._num('pv1')) + '</b>');
+        if (c.pv2) parts.push(esc(c.pv2_name) + ' <b>' + this._fmtP(this._num('pv2')) + '</b>');
+        var td = this._today('pv_today');
+        this._set('s-pv', parts.join(' · ') + (td ? (parts.length ? '<br>' : '') + td : ''));
+        this._flow('pv', pv, false);
+      }
+
+      // Grid: left half = house mains (blackout sensor), right half = inverter grid relay
+      var g = this._num('grid');
+      var blackout = this._st('blackout') === 'on';
+      var conSt = this._st('grid_connected');
+      var invCon = !blackout && (c.grid_connected ? conSt === 'on' : true);
+      var cur = this._num('grid_current'), lim = this._num('grid_limit');
+      var cls = '';
+      if (cur !== null && lim) cls = cur > lim ? 'err' : (cur > lim * 0.9 ? 'warn' : '');
+      var grey = '#6b6b6b';
+      this._prop('n-grid', '--mc', blackout ? grey : COL.grid);
+      this._prop('n-grid', '--ic', invCon ? COL.grid : grey);
+      var mains = c.grid_mains ? this._num('grid_mains') : g;
+      this._set('v-grid', blackout ? t('blackout') : this._fmtP(mains));
+      var gl = [];
+      if (c.grid_mains || c.grid_connected) gl.push(t('inv_short') + ' ' + (invCon ? '<b>' + this._fmtP(g) + '</b>' : '<span class="warn">' + t('disconnected') + '</span>'));
+      var l2 = '';
+      if (c.grid_current) l2 += '<span class="' + cls + '">' + (cur === null ? '—' : cur.toFixed(1)) + (c.grid_limit ? ' / ' + (lim === null ? '—' : lim.toFixed(1)) : '') + ' A</span>';
+      if (c.grid_voltage) l2 += (l2 ? ' · ' : '') + this._fmt('grid_voltage', 0) + ' V';
+      if (l2) gl.push(l2);
+      if (c.grid_today) gl.push(t('import') + ' ' + this._fmt('grid_today') + ' kWh');
+      this._set('s-grid', gl.join('<br>'));
+      this._cls('n-grid', 'dim', blackout);
+      this._flow('grid', invCon ? g : 0, g !== null && g < 0);
+
+      // Inverter
+      var ip = this._num('inverter_power'), imax = Number(c.inverter_max) || 8000;
+      var load = ip === null ? null : Math.min(100, Math.abs(ip) / imax * 100);
+      this._prop('n-inverter', '--load', load === null ? 0 : load);
+      this._prop('n-inverter', '--lc', load === null ? '#9e9e9e' : (load >= 85 ? '#e53935' : load >= 60 ? '#ffa726' : '#43a047'));
+      this._set('v-inverter', load === null ? '—' : Math.round(load) + '%');
+      var is = c.inverter_power ? '<b>' + this._fmtP(ip === null ? null : Math.abs(ip)) + '</b> ' + t('of') + ' ' + (imax / 1000) + ' kW' : '';
+      var temps = [];
+      if (c.inverter_temp) temps.push('AC ' + this._fmt('inverter_temp', 0) + '°');
+      if (c.inverter_dc_temp) temps.push('DC ' + this._fmt('inverter_dc_temp', 0) + '°');
+      if (temps.length) is += (is ? '<br>' : '') + temps.join(' · ');
+      this._set('s-inverter', is);
+
+      // Home
+      var h = this._num('home');
+      this._set('v-home', this._fmtP(h));
+      this._set('s-home', this._today('home_today'));
+      this._flow('home', h, false);
+
+      // Battery (default convention: negative = charging)
+      var b = this._num('battery'), soc = this._num('battery_soc');
+      if (b !== null && c.battery_invert) b = -b;
+      this._prop('n-battery', '--soc', soc === null ? 0 : soc);
+      this._prop('n-battery', '--nc', soc === null ? COL.battery : (soc < 20 ? '#e53935' : soc < 40 ? '#ffa726' : '#43a047'));
+      var state = b === null ? '' : (b < -15 ? t('charge') + ' ' : b > 15 ? t('discharge') + ' ' : '') + this._fmtP(Math.abs(b));
+      this._set('v-battery', soc === null ? '—' : Math.round(soc) + '%');
+      var packs = [];
+      if (c.battery_pack1 || c.battery_pack2) packs.push(esc(c.battery_pack_label) + ' ' + [c.battery_pack1 ? this._fmt('battery_pack1', 0) + '%' : '', c.battery_pack2 ? this._fmt('battery_pack2', 0) + '%' : ''].filter(Boolean).join(' · '));
+      if (c.battery_extra) packs.push(esc(c.battery_extra_label) + ' ' + this._fmtP(this._num('battery_extra')));
+      this._set('s-battery', (state ? '<b>' + state + '</b>' : '') + (packs.length ? (state ? '<br>' : '') + packs.join(' · ') : ''));
+      this._flow('battery', b, b !== null && b > 0);
+
+      // EV chargers
+      var self = this;
+      ['car', 'car2'].forEach(function (k) {
+        if (!self._shown(k)) return;
+        var p = self._num(k), st = self._st(k);
+        var na = !c[k] || st === 'unavailable' || st === undefined;
+        self._set('v-' + k, na ? t('na') : self._fmtP(p));
+        self._set('s-' + k, self._today(k + '_today'));
+        self._cls('n-' + k, 'dim', na);
+        self._flow(k, na ? null : p, false);
+      });
+
+      // Heating (data only, no flow line)
+      if (this._shown('heating')) {
+        var wf = this._num('heating_flow'), wr = this._num('heating_return');
+        this._set('v-heating', (wf === null ? '—' : wf.toFixed(0)) + '°');
+        var hs = [];
+        if (c.heating_return) hs.push(t('ret') + ' ' + (wr === null ? '—' : wr.toFixed(0)) + '°');
+        if (c.heating_month) hs.push(t('month') + ' ' + this._fmt('heating_month', 0) + ' kWh');
+        this._set('s-heating', hs.join('<br>'));
+      }
+
+      // Boiler (switch)
+      if (this._shown('boiler')) {
+        var bo = this._st('boiler');
+        this._set('v-boiler', bo === 'on' ? t('on') : bo === 'off' ? t('off') : t('na'));
+        this._cls('n-boiler', 'dim', bo !== 'on');
+        this._flow('boiler', null, false, bo === 'on');
+      }
+    }
+  }
+
+  // ---------------- visual editor ----------------
+  var ENT = function (domain) { return { entity: domain ? { domain: domain } : {} }; };
+  var TXT_S = { text: {} };
+  var BOOL_S = { boolean: {} };
+  var ICON_S = { icon: {} };
+  function node(key, extra, optional) {
+    var s = [];
+    if (optional) s.push({ name: 'show_' + key, selector: BOOL_S });
+    s.push({ type: 'grid', name: '', schema: [{ name: 'name_' + key, selector: TXT_S }, { name: 'icon_' + key, selector: ICON_S }] });
+    return { type: 'expandable', name: '', flatten: true, title_key: 'g_' + key, icon: ICON[key], schema: s.concat(extra) };
+  }
+  var SCHEMA = [
+    { name: 'title', selector: TXT_S },
+    node('grid', [
+      { name: 'grid', selector: ENT('sensor') },
+      { name: 'grid_mains', selector: ENT('sensor') },
+      { name: 'grid_connected', selector: ENT('binary_sensor') },
+      { type: 'grid', name: '', schema: [{ name: 'grid_current', selector: ENT('sensor') }, { name: 'grid_limit', selector: ENT('sensor') }] },
+      { name: 'grid_voltage', selector: ENT('sensor') },
+      { name: 'grid_today', selector: ENT('sensor') },
+      { name: 'blackout', selector: ENT('binary_sensor') }
+    ]),
+    node('pv', [
+      { name: 'pv', selector: ENT('sensor') },
+      { type: 'grid', name: '', schema: [{ name: 'pv1', selector: ENT('sensor') }, { name: 'pv1_name', selector: TXT_S }] },
+      { type: 'grid', name: '', schema: [{ name: 'pv2', selector: ENT('sensor') }, { name: 'pv2_name', selector: TXT_S }] },
+      { name: 'pv_today', selector: ENT('sensor') }
+    ], true),
+    node('inverter', [
+      { name: 'inverter_power', selector: ENT('sensor') },
+      { name: 'inverter_max', selector: { number: { min: 500, max: 100000, step: 100, mode: 'box', unit_of_measurement: 'W' } } },
+      { type: 'grid', name: '', schema: [{ name: 'inverter_temp', selector: ENT('sensor') }, { name: 'inverter_dc_temp', selector: ENT('sensor') }] }
+    ]),
+    node('home', [
+      { name: 'home', selector: ENT('sensor') },
+      { name: 'home_today', selector: ENT('sensor') }
+    ]),
+    node('battery', [
+      { name: 'battery', selector: ENT('sensor') },
+      { name: 'battery_invert', selector: BOOL_S },
+      { name: 'battery_soc', selector: ENT('sensor') },
+      { name: 'battery_pack_label', selector: TXT_S },
+      { type: 'grid', name: '', schema: [{ name: 'battery_pack1', selector: ENT('sensor') }, { name: 'battery_pack2', selector: ENT('sensor') }] },
+      { type: 'grid', name: '', schema: [{ name: 'battery_extra', selector: ENT('sensor') }, { name: 'battery_extra_label', selector: TXT_S }] }
+    ]),
+    node('car', [
+      { name: 'car', selector: ENT('sensor') },
+      { name: 'car_today', selector: ENT('sensor') }
+    ], true),
+    node('car2', [
+      { name: 'car2', selector: ENT('sensor') },
+      { name: 'car2_today', selector: ENT('sensor') }
+    ], true),
+    node('heating', [
+      { name: 'heating_flow', selector: ENT('sensor') },
+      { name: 'heating_return', selector: ENT('sensor') },
+      { name: 'heating_month', selector: ENT('sensor') }
+    ], true),
+    node('boiler', [
+      { name: 'boiler', selector: { entity: { domain: ['switch', 'input_boolean', 'binary_sensor'] } } }
+    ], true)
+  ];
+
+  function localizeSchema(schema, t) {
+    return schema.map(function (s) {
+      var o = Object.assign({}, s);
+      if (o.title_key) { o.title = t(o.title_key); delete o.title_key; }
+      if (o.schema) o.schema = localizeSchema(o.schema, t);
+      return o;
+    });
+  }
+
+  class HomeFlowCardEditor extends HTMLElement {
+    setConfig(c) { this._config = Object.assign({}, c || {}); this._render(); }
+    set hass(h) { this._hass = h; this._render(); }
+    _t(k) { var l = lang(this._hass); return (I18N[l] || I18N.en)[k] || I18N.en[k] || k; }
+    _label(name) {
+      if (/^name_/.test(name)) return this._t('e_name');
+      if (/^icon_/.test(name)) return this._t('e_icon');
+      if (/^show_/.test(name)) return this._t('e_show');
+      if (name === 'car2') return this._t('e_car');
+      if (name === 'car2_today') return this._t('e_car_today');
+      return this._t('e_' + name);
+    }
+    _render() {
+      if (!this._hass || !this._config) return;
+      var self = this;
+      if (!this._form) {
+        this._form = document.createElement('ha-form');
+        this._form.computeLabel = function (s) { return self._label(s.name); };
+        this._form.addEventListener('value-changed', function (e) {
+          var v = e.detail.value || {};
+          var out = { type: self._config.type || 'custom:home-flow-card' };
+          Object.keys(v).forEach(function (k) {
+            if (k === 'type' || v[k] === undefined || v[k] === null || v[k] === '') return;
+            if (DEF[k] !== undefined && v[k] === DEF[k]) return;
+            out[k] = v[k];
+          });
+          self._config = out;
+          self.dispatchEvent(new CustomEvent('config-changed', { detail: { config: out }, bubbles: true, composed: true }));
+        });
+        this.appendChild(this._form);
+      }
+      this._form.hass = this._hass;
+      this._form.schema = localizeSchema(SCHEMA, this._t.bind(this));
+      this._form.data = Object.assign({}, DEF, this._config);
+    }
+  }
+
+  if (!customElements.get('home-flow-card')) customElements.define('home-flow-card', HomeFlowCard);
+  if (!customElements.get('home-flow-card-editor')) customElements.define('home-flow-card-editor', HomeFlowCardEditor);
+  window.customCards = window.customCards || [];
+  if (!window.customCards.find(function (c) { return c.type === 'home-flow-card'; }))
+    window.customCards.push({
+      type: 'home-flow-card', name: 'Home Flow Card', preview: true,
+      description: 'Animated energy flow: grid, PV, inverter load, battery, home, EV chargers, heating, boiler',
+      documentationURL: 'https://github.com/rurenkov/home-flow-card'
+    });
+  console.info('%c HOME-FLOW-CARD %c v' + VERSION + ' ', 'color:#fff;background:#43a047;font-weight:700', 'color:#43a047;background:#222');
+})();
