@@ -73,21 +73,27 @@ boiler: switch.water_heater
 | `language` | `auto` (follow Home Assistant), `en` or `uk` |
 | `layout` | `compact` (portrait, default) or `wide` (landscape — for wide screens / TV) |
 | `grid_options.rows` | In sections views: give the card a fixed number of rows and it scales to fit that height (keeps proportions) |
+| `font_scale` | Text and icon size multiplier inside the card (0.8–1.6, default 1) |
 | `fit_screen` | `true` — limit the card to the screen height (use in a panel view, e.g. on a TV) |
 | `grid` | Inverter grid power, W/kW (+ = import) |
 | `grid_mains` | House mains power shown in the grid circle (defaults to `grid`) |
 | `grid_connected` | Binary sensor: inverter connected to grid (right half of the circle) |
-| `grid_current`, `grid_limit` | Current and allowed current, A |
+| `grid_current`, `grid_limit` | Current and allowed current, A (shown on the CT node when it is enabled) |
+| `show_ct`, `ct_power` | CT node between the grid and the inverter / EV charger split; `ct_power` defaults to inverter grid + EV charger |
 | `grid_voltage`, `grid_today` | Voltage, imported energy today |
 | `blackout` | Binary sensor, `on` = no mains (left half of the circle) |
-| `pv`, `pv1`, `pv2`, `pv1_name`, `pv2_name`, `pv_today` | Solar |
+| `pv`, `pv1`, `pv2`, `pv1_name`, `pv2_name`, `pv_today` | Solar (grey at 0 W, yellow when producing) |
+| `pv_max` | PV peak power, W — the solar node glows above 90 % of it |
 | `inverter_power`, `inverter_max`, `inverter_temp`, `inverter_dc_temp` | Inverter (load % = \|power\| / max) |
 | `home`, `home_today` | Home load |
 | `battery`, `battery_invert`, `battery_soc` | Battery |
-| `battery_pack1`, `battery_pack2`, `battery_pack_label` | Optional per-pack SOC |
+| `battery_remaining` | Remaining energy shown under the battery (kWh) |
+| `battery_capacity`, `battery_runtime` | Usable capacity (kWh) and estimated runtime / time to full under the battery (default on) |
+| `battery_pack1`, `battery_pack2`, `battery_pack_label` | Optional per-pack values (shown in the sensor's unit) |
 | `battery_extra`, `battery_extra_label` | Optional extra battery power |
 | `car`, `car_today`, `car2`, `car2_today` | EV chargers (car → grid side, car2 → home side) |
 | `heating_flow`, `heating_return`, `heating_month` | Heating node, data only (no flow line) |
+| `heating_blackout_dim` | Grey out the heating node during a blackout (default `true`) |
 | `boiler` | Switch / input_boolean / binary_sensor |
 | `show_<node>` | `pv`, `car`, `car2`, `heating`, `boiler` — hide or show optional nodes |
 | `name_<node>`, `icon_<node>` | Override name / icon of any node (`grid`, `pv`, `inverter`, `home`, `battery`, `car`, `car2`, `heating`, `boiler`) |
