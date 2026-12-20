@@ -84,10 +84,13 @@ boiler: switch.water_heater
 | `blackout` | Binary sensor, `on` = no mains (left half of the circle) |
 | `pv`, `pv1`, `pv2`, `pv1_name`, `pv2_name`, `pv_today` | Solar (grey at 0 W, yellow when producing) |
 | `pv_max` | PV peak power, W — the solar node glows above 90 % of it |
-| `inverter_power`, `inverter_max`, `inverter_temp`, `inverter_dc_temp` | Inverter (load % = \|power\| / max) |
+| `inverter_power`, `inverter_max`, `inverter_temp`, `inverter_dc_temp` | Inverter. Load % = max(\|inverter power\|, \|home load\|) / `inverter_max` |
+| `inverter_load` | Optional sensor to use for the inverter load instead |
 | `home`, `home_today` | Home load |
-| `battery`, `battery_invert`, `battery_soc` | Battery |
-| `battery_remaining` | Remaining energy shown under the battery (kWh) |
+| `battery`, `battery_invert`, `battery_soc`, `battery_voltage` | Battery (rectangular node with SOC fill and voltage). Colors: charging from grid — blue, from solar — orange; discharging — green ≥ 50 %, yellow 30–50 %, red < 30 % |
+| `battery_current` | Battery current, A |
+| `battery_remaining` | Remaining energy (kWh) |
+| | Charge/discharge power, current and remaining energy are shown in a panel to the right of the battery |
 | `battery_capacity`, `battery_runtime` | Usable capacity (kWh) and estimated runtime / time to full under the battery (default on) |
 | `battery_pack1`, `battery_pack2`, `battery_pack_label` | Optional per-pack values (shown in the sensor's unit) |
 | `battery_extra`, `battery_extra_label` | Optional extra battery power |
@@ -96,7 +99,7 @@ boiler: switch.water_heater
 | `heating_blackout_dim` | Grey out the heating node during a blackout (default `true`) |
 | `boiler` | Switch / input_boolean / binary_sensor |
 | `show_<node>` | `pv`, `car`, `car2`, `heating`, `boiler` — hide or show optional nodes |
-| `name_<node>`, `icon_<node>` | Override name / icon of any node (`grid`, `pv`, `inverter`, `home`, `battery`, `car`, `car2`, `heating`, `boiler`) |
+| `name_<node>`, `icon_<node>` | Override name / icon of any node (`-` hides the name) (`grid`, `pv`, `inverter`, `home`, `battery`, `car`, `car2`, `heating`, `boiler`) |
 
 ## License
 
