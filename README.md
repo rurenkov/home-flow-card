@@ -78,28 +78,29 @@ boiler: switch.water_heater
 | `grid` | Inverter grid power, W/kW (+ = import) |
 | `grid_mains` | House mains power shown in the grid circle (defaults to `grid`) |
 | `grid_connected` | Binary sensor: inverter connected to grid (right half of the circle) |
-| `grid_current`, `grid_limit` | Current and allowed current, A (shown on the CT node when it is enabled) |
+| `grid_current`, `grid_limit` | Current, A (shown in the CT node when it is enabled) and allowed current, A (sets the warning / error colour) |
 | `show_ct`, `ct_power` | CT node between the grid and the inverter / EV charger split; `ct_power` defaults to inverter grid + EV charger |
 | `grid_voltage`, `grid_today` | Voltage, imported energy today |
 | `blackout` | Binary sensor, `on` = no mains (left half of the circle) |
-| `pv`, `pv1`, `pv2`, `pv1_name`, `pv2_name`, `pv_today` | Solar (grey at 0 W, yellow when producing) |
+| `pv`, `pv1`, `pv2`, `pv1_name`, `pv2_name`, `pv_today`, `pv_month` | Solar (grey at 0 W, yellow when producing). Side panel on the right: % of `pv_max` (when set), today / month energy; string powers below the node |
 | `pv_max` | PV peak power, W — the solar node glows above 90 % of it |
-| `inverter_power`, `inverter_max`, `inverter_temp`, `inverter_dc_temp` | Inverter. Load % = max(\|inverter power\|, \|home load\|) / `inverter_max` |
+| `inverter_power`, `inverter_max`, `inverter_temp`, `inverter_dc_temp` | Inverter. Load % = max(\|inverter power\|, \|home load\|) / `inverter_max`. AC / DC temperatures sit in the top corners of the inverter; the load (kW of rated) is shown to the right, under the line to the home |
 | `inverter_load` | Optional sensor to use for the inverter load instead |
 | `home`, `home_today` | Home load |
 | `battery`, `battery_invert`, `battery_soc`, `battery_voltage` | Battery (rectangular node with SOC fill and voltage). Colors: charging from grid — blue, from solar — orange; discharging — green ≥ 50 %, yellow 30–50 %, red < 30 % |
 | `battery_current` | Battery current, A |
 | `battery_remaining` | Remaining energy (kWh) |
 | | Charge/discharge power, current and remaining energy are shown in a panel to the right of the battery |
-| `battery_capacity`, `battery_runtime` | Usable capacity (kWh) and estimated runtime / time to full under the battery (default on) |
+| `battery_capacity`, `battery_runtime` | Usable capacity (kWh) and estimated runtime / time to full under the battery, bottom-aligned with the other bottom-row nodes (default on) |
 | `battery_pack1`, `battery_pack2`, `battery_pack_label` | Optional per-pack values (shown in the sensor's unit) |
 | `battery_extra`, `battery_extra_label` | Optional extra battery power |
 | `car`, `car_today`, `car2`, `car2_today` | EV chargers (car → grid side, car2 → home side) |
 | `heating_flow`, `heating_return`, `heating_month` | Heating node, data only (no flow line) |
 | `heating_blackout_dim` | Grey out the heating node during a blackout (default `true`) |
 | `boiler` | Switch / input_boolean / binary_sensor |
-| `show_<node>` | `pv`, `car`, `car2`, `heating`, `boiler` — hide or show optional nodes |
-| `name_<node>`, `icon_<node>` | Override name / icon of any node (`-` hides the name) (`grid`, `pv`, `inverter`, `home`, `battery`, `car`, `car2`, `heating`, `boiler`) |
+| `load2`, `load2_today` | Extra load fed from home (e.g. a dishwasher); shares the bottom-right slot with the boiler. Shown greyed as n/a until an entity is set |
+| `show_<node>` | `pv`, `car`, `car2`, `heating`, `boiler`, `load2` — hide or show optional nodes |
+| `name_<node>`, `icon_<node>` | Override name / icon of any node (`-` hides the name) (`grid`, `pv`, `inverter`, `home`, `battery`, `car`, `car2`, `heating`, `boiler`, `load2`) |
 
 ## License
 
