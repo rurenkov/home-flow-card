@@ -34,10 +34,19 @@ battery bank, home load, two EV chargers, a heating system (data only), a water 
 
 ## Installation
 
-### HACS (custom repository)
+### Marketplace (Home Assistant 2026.11 and newer)
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/rurenkov/home-flow-card`, category **Dashboard**.
-2. Install **Home Flow Card** and reload the browser.
+HACS is built into Home Assistant as the **Marketplace** (Settings → Marketplace). This card is not in the
+Marketplace catalog yet, so add it as a custom repository from this link:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rurenkov&repository=home-flow-card&category=plugin)
+
+1. Click the badge, confirm your Home Assistant URL, and accept adding the repository (custom repositories need
+   the Marketplace to be connected to GitHub).
+2. Install **Home Flow Card** (category **Dashboard**) and reload the browser.
+
+On Home Assistant older than 2026.11 with HACS installed: HACS → ⋮ → **Custom repositories** → add
+`https://github.com/rurenkov/home-flow-card`, category **Dashboard**.
 
 ### Manual
 
