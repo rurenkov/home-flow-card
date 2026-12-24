@@ -1,11 +1,11 @@
 /*!
- * Home Flow Card v1.7.1
- * Animated energy flow card for Home Assistant: grid, PV, inverter, battery,
- * home load, two EV chargers, heating (data only) and a water boiler.
+ * Home Flow Card v1.12.2
+ * Animated energy flow card for Home Assistant: grid + CT, PV, inverter, battery,
+ * home load, two EV chargers, heating (data only), a water boiler and an extra load.
  * https://github.com/rurenkov/home-flow-card  — MIT License
  */
 (function () {
-  var VERSION = '1.12.1';
+  var VERSION = '1.12.2';
 
   // ---------------- i18n ----------------
   var I18N = {
@@ -465,7 +465,7 @@
       var l2 = '';
       if (c.grid_current && !this._shown('ct')) l2 += '<span class="' + cls + '">' + (cur === null ? '—' : cur.toFixed(1)) + (c.grid_limit ? ' / ' + (lim === null ? '—' : lim.toFixed(1)) : '') + ' A</span>';
       if (c.grid_voltage) l2 += (l2 ? ' · ' : '') + this._fmt('grid_voltage', 0) + ' V';
-      if (l2 && gl.length && this._shown('ct')) gl[0] += ' · ' + l2; else if (l2) gl.push(l2);
+      if (l2 && gl.length && this._shown('ct') && (this._W || 500) >= 600) gl[0] += ' · ' + l2; else if (l2) gl.push(l2);
       if (c.grid_today) gl.push(t('import') + ' ' + this._fmt('grid_today') + ' kWh');
       this._set('s-grid', gl.join('<br>'));
       this._cls('n-grid', 'dim', blackout);
@@ -707,7 +707,7 @@
   if (!window.customCards.find(function (c) { return c.type === 'home-flow-card'; }))
     window.customCards.push({
       type: 'home-flow-card', name: 'Home Flow Card', preview: true,
-      description: 'Animated energy flow: grid, PV, inverter load, battery, home, EV chargers, heating, boiler',
+      description: 'Animated energy flow: grid, CT, PV, inverter load, battery, home, EV chargers, heating, boiler, extra load',
       documentationURL: 'https://github.com/rurenkov/home-flow-card'
     });
   console.info('%c HOME-FLOW-CARD %c v' + VERSION + ' ', 'color:#fff;background:#43a047;font-weight:700', 'color:#43a047;background:#222');
